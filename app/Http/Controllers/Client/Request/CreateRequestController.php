@@ -291,8 +291,12 @@ class CreateRequestController extends Controller
             'customer_id' => $screeningRequest->customer_id,
             'number' => Invoice::generateNumber(),
             'period' => 'Request '.$screeningRequest->reference,
-            'period_date' => now()->inDisplayTz()->toDateString(),
-            'period_end' => now()->inDisplayTz()->toDateString(),
+            // A per-request invoice covers no billing period. Leaving the period
+            // dates empty keeps it out of invoices_customer_period_unique (one
+            // monthly invoice per customer per period), so a cash customer can
+            // submit more than one request a day.
+            'period_date' => null,
+            'period_end' => null,
             'status' => 'unpaid',
             // Cash is upfront, so the invoice is due immediately.
             'issued_at' => now()->inDisplayTz()->toDateString(),

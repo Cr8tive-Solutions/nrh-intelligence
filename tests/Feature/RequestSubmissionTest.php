@@ -78,6 +78,25 @@ it('holds cash-billed requests at new pending payment', function () {
     expect(ScreeningRequest::where('customer_id', $customerId)->value('status'))->toBe('new');
 });
 
+it('invoices each of a cash customer\'s same-day requests separately', function () {
+    $customerId = Fixtures::customer();
+    $user = Fixtures::user($customerId);
+    Fixtures::agreement($customerId, 'per_request');
+
+    foreach ([1, 2] as $attempt) {
+        $this->actingAs($user, 'customer_user')
+            ->post(route('client.request.submit'), submitPayload($this->scopeTypeId, $this->identityTypeId))
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+    }
+
+    $invoices = DB::table('invoices')->where('customer_id', $customerId)->get();
+
+    expect(ScreeningRequest::where('customer_id', $customerId)->whereNotNull('invoice_id')->count())->toBe(2)
+        ->and($invoices)->toHaveCount(2)
+        ->and($invoices->pluck('period_date')->filter())->toBeEmpty();
+});
+
 it('refuses to submit without PDPA consent', function () {
     $customerId = Fixtures::customer();
     $user = Fixtures::user($customerId);
