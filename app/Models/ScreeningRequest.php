@@ -71,12 +71,12 @@ class ScreeningRequest extends Model
         DB::select('SELECT pg_advisory_xact_lock(hashtext(?))', ['screening_requests.reference']);
 
         $year = now()->inDisplayTz()->format('Y');
-        // Order by numeric tail so any legacy mixed-width references sort correctly.
-        // `RE_-` matches both the legacy REQ- and the current REP- prefixes.
+        // `RE_-` matches both the legacy REQ- and the current REP- prefixes. Take the
+        // max of the numeric tail — a string sort ranks REQ- above REP- and would
+        // keep reissuing the number after the last legacy reference.
         $last = self::where('reference', 'like', "RE_-{$year}-%")
-            ->orderByRaw('LENGTH(reference) DESC, reference DESC')
-            ->first();
-        $seq = $last ? ((int) substr(strrchr($last->reference, '-'), 1)) + 1 : 1;
+            ->max(DB::raw("CAST(SUBSTRING(reference FROM '[0-9]+$') AS INTEGER)"));
+        $seq = ((int) $last) + 1;
 
         return "REP-{$year}-".str_pad((string) $seq, 4, '0', STR_PAD_LEFT);
     }

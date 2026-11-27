@@ -190,3 +190,14 @@ it('accepts a malaysia employment request with a date of birth', function () {
 
     expect(ScreeningRequest::where('customer_id', $customerId)->value('type'))->toBe('employment_malaysia');
 });
+
+it('continues the reference sequence past legacy REQ- references', function () {
+    $customerId = Fixtures::customer();
+    $user = Fixtures::user($customerId);
+    $year = now()->inDisplayTz()->format('Y');
+
+    Fixtures::screeningRequest($customerId, $user->id, ['reference' => "REQ-{$year}-0106"]);
+    Fixtures::screeningRequest($customerId, $user->id, ['reference' => "REP-{$year}-0107"]);
+
+    expect(DB::transaction(fn () => ScreeningRequest::generateReference()))->toBe("REP-{$year}-0108");
+});
