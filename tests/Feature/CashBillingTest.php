@@ -224,3 +224,51 @@ it('accepts a priced package even if it bundles a price-on-request scope', funct
     expect($request->package_id)->toBe($packageId)
         ->and($request->cashSubtotal())->toBe(275.0);
 });
+
+/** Render the invoice PDF template to HTML for the given invoice. */
+function renderInvoicePdf(int $invoiceId): string
+{
+    return view('client.billing.invoice-pdf', [
+        'invoice' => Invoice::with(['items', 'customer.agreements', 'screeningRequests'])->find($invoiceId),
+        'logoSrc' => '',
+        'bank' => config('billing.bank'),
+        'company' => config('billing.company'),
+        'chequePayee' => config('billing.cheque_payee'),
+        'paymentTerm' => 'PAY ON REQUEST',
+        'statusBadge' => 'badge-unpaid',
+    ])->render();
+}
+
+it('groups an ala carte invoice into one row per candidate listing each scope and price', function () {
+    $customerId = Fixtures::customer();
+    $invoiceId = Fixtures::invoice($customerId, ['subtotal' => 46, 'tax' => 2.76, 'total' => 48.76]);
+    foreach (['Betsy', 'Zola'] as $name) {
+        foreach (['CORRUPTION RECORD MACC' => 9, 'CRIME RISK INTEGRITY SCREENING' => 9, 'PERSONAL DATA – MYKAD VERIFICATION' => 5] as $scope => $price) {
+            DB::table('invoice_items')->insert([
+                'invoice_id' => $invoiceId, 'description' => "{$name} — {$scope}",
+                'qty' => 1, 'unit_price' => $price, 'total' => $price,
+                'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
+    }
+
+    $html = renderInvoicePdf($invoiceId);
+
+    expect(substr_count($html, 'class="col-item num"'))->toBe(2)
+        ->and(substr_count($html, 'CRIME RISK INTEGRITY SCREENING'))->toBe(2)
+        ->and($html)->toContain('Betsy')->toContain('Zola')->toContain('23.00');
+});
+
+it('keeps one row per candidate for a package invoice', function () {
+    $customerId = Fixtures::customer();
+    $invoiceId = Fixtures::invoice($customerId);
+    foreach (['Saira', 'Luna'] as $name) {
+        DB::table('invoice_items')->insert([
+            'invoice_id' => $invoiceId, 'description' => "{$name} — Package 1 (package)",
+            'qty' => 1, 'unit_price' => 20, 'total' => 20,
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+    }
+
+    expect(substr_count(renderInvoicePdf($invoiceId), 'class="col-item num"'))->toBe(2);
+});
