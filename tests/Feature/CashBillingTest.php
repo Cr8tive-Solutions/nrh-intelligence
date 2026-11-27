@@ -272,5 +272,20 @@ it('keeps one row per candidate for a package invoice', function () {
         ]);
     }
 
-    expect(substr_count(renderInvoicePdf($invoiceId), 'class="col-item num"'))->toBe(2);
+    $html = renderInvoicePdf($invoiceId);
+
+    expect(substr_count($html, 'class="col-item num"'))->toBe(2)
+        ->and(substr_count($html, 'Scope Type:</span> Package 1'))->toBe(2);
+});
+
+it('names the package as the scope type on an admin-generated package line', function () {
+    $customerId = Fixtures::customer();
+    $invoiceId = Fixtures::invoice($customerId);
+    DB::table('invoice_items')->insert([
+        'invoice_id' => $invoiceId, 'description' => 'Gold Bundle (package) – REP-2026-0999',
+        'qty' => 2, 'unit_price' => 20, 'total' => 40,
+        'created_at' => now(), 'updated_at' => now(),
+    ]);
+
+    expect(renderInvoicePdf($invoiceId))->toContain('Scope Type:</span> Gold Bundle');
 });
