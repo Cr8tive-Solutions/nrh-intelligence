@@ -256,7 +256,9 @@ it('groups an ala carte invoice into one row per candidate listing each scope an
 
     expect(substr_count($html, 'class="col-item num"'))->toBe(2)
         ->and(substr_count($html, 'CRIME RISK INTEGRITY SCREENING'))->toBe(2)
-        ->and($html)->toContain('Betsy')->toContain('Zola')->toContain('23.00');
+        ->and($html)->toContain('Betsy')->toContain('Zola')->toContain('23.00')
+        ->and(preg_match_all('/class="col-price num grp-line[^"]*">\s*9\.00\s*</', $html))->toBe(4)
+        ->and(preg_match_all('/class="col-price num grp-line[^"]*">\s*5\.00\s*</', $html))->toBe(2);
 });
 
 it('keeps one row per candidate for a package invoice', function () {
