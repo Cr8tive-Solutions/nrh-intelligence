@@ -46,6 +46,16 @@ it('pairs a cash request payment with a charge so it nets to zero', function () 
         ->and($soa->closingBalance)->toBe(0.0);
 });
 
+it('leaves legacy topups off the statement', function () {
+    Fixtures::transaction($this->customerId, ['type' => 'topup', 'amount' => 1000.00, 'created_at' => '2026-03-06 02:00:00']);
+
+    $tz = config('app.display_timezone');
+    $soa = new StatementOfAccount(Customer::find($this->customerId), Carbon::parse('2026-03-01', $tz), Carbon::parse('2026-03-31', $tz));
+
+    expect($soa->entries)->toBeEmpty()
+        ->and($soa->closingBalance)->toBe(0.0);
+});
+
 it('shows the signed-in customer their statement and PDF', function () {
     Fixtures::invoice($this->customerId, ['number' => 'INV-SOA-MINE', 'issued_at' => '2026-03-05', 'total' => 4321.99]);
     $accounts = Fixtures::user($this->customerId, 'Accounts');
