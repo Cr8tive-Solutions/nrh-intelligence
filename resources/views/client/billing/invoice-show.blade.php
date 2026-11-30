@@ -40,9 +40,10 @@
             </div>
 
             {{-- Meta --}}
-            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding:20px 32px;border-bottom:1px solid var(--line);background:var(--paper);">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:20px;padding:20px 32px;border-bottom:1px solid var(--line);background:var(--paper);">
                 @foreach ([
                     ['Billed To', $invoice->customer->name],
+                    ['P.O. No', $invoice->po_number ?: 'NIL'],
                     ['Issue Date', $invoice->issued_at->inDisplayTz()->format('d M Y')],
                     ['Due Date',   $invoice->due_at->inDisplayTz()->format('d M Y')],
                 ] as [$label, $value])
