@@ -1,4 +1,4 @@
-<x-client.layouts.app pageTitle="Receipt {{ $transaction->reference ?? $transaction->id }}">
+<x-client.layouts.app pageTitle="Receipt {{ $transaction->receipt_number }}">
 
     <div class="page-head">
         <div style="display:flex;align-items:center;gap:16px;">
@@ -10,7 +10,7 @@
             </a>
             <div>
                 <div style="font-family:var(--font-mono);font-size:11px;color:var(--ink-400);letter-spacing:0.1em;text-transform:uppercase;">Transactions</div>
-                <div style="font-size:14px;font-weight:600;color:var(--ink-900);">{{ $transaction->reference ?? 'TXN-' . $transaction->id }}</div>
+                <div style="font-size:14px;font-weight:600;color:var(--ink-900);">{{ $transaction->receipt_number }}</div>
             </div>
         </div>
         <div style="display:flex;gap:8px;">
@@ -28,10 +28,10 @@
                         <img src="{{ asset('nrh-logo.png') }}" alt="NRH Intelligence" style="height:32px;width:auto;">
                         <span style="font-family:var(--font-display);font-size:15px;font-weight:600;color:var(--ink-900);">NRH INTELLIGENCE</span>
                     </div>
-                    <p style="font-size:11px;color:var(--ink-400);margin:0;">Payment Receipt</p>
+                    <p style="font-size:11px;color:var(--ink-400);margin:0;">Official Receipt</p>
                 </div>
                 <div style="text-align:right;">
-                    <p style="font-family:var(--font-mono);font-size:20px;font-weight:700;color:var(--ink-900);margin:0;">{{ $transaction->reference ?? '—' }}</p>
+                    <p style="font-family:var(--font-mono);font-size:20px;font-weight:700;color:var(--ink-900);margin:0;">{{ $transaction->receipt_number }}</p>
                     <p style="font-size:12px;color:var(--ink-500);margin:4px 0 8px;">{{ $transaction->created_at->inDisplayTz()->format('d M Y') }}</p>
                     @php
                         $statusPill = $transaction->status === 'completed' ? 'pill-clear' : ($transaction->status === 'pending' ? 'pill-review' : 'pill-flagged');
@@ -43,7 +43,7 @@
             {{-- Amount spotlight --}}
             <div style="padding:28px 32px;background:var(--emerald-50);border-bottom:1px solid var(--line);text-align:center;">
                 <p style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.14em;color:var(--emerald-700);margin:0 0 8px;">
-                    {{ $transaction->type === 'topup' ? 'Amount Credited' : 'Amount Paid' }}
+                    Total Received
                 </p>
                 <p style="font-family:var(--font-display);font-size:40px;font-weight:500;letter-spacing:-0.02em;color:var(--ink-900);margin:0;">
                     MYR <span style="color:var(--emerald-700);">{{ number_format($transaction->amount, 2) }}</span>
@@ -53,9 +53,9 @@
             {{-- Details grid --}}
             <div style="padding:24px 32px;display:grid;grid-template-columns:1fr 1fr;gap:20px;border-bottom:1px solid var(--line);">
                 @foreach ([
-                    ['Transaction Type', ucfirst($transaction->type)],
+                    ['Description',      $receipt->description],
                     ['Payment Method',   $transaction->method],
-                    ['Reference',        $transaction->reference ?? '—'],
+                    ['Reference',        $transaction->payment_reference ?: '—'],
                     ['Date & Time',      $transaction->created_at->inDisplayTz()->format('d M Y, H:i')],
                     ['Account',          $transaction->customer->name],
                     ['Status',           ucfirst($transaction->status)],
@@ -67,13 +67,13 @@
                 @endforeach
             </div>
 
-            {{-- Notes --}}
-            @if ($transaction->notes)
-                <div style="padding:16px 32px;border-bottom:1px solid var(--line);background:var(--paper);">
-                    <p style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:var(--ink-400);margin:0 0 4px;">Notes</p>
-                    <p style="font-size:13px;color:var(--ink-700);margin:0;">{{ $transaction->notes }}</p>
-                </div>
-            @endif
+            {{-- Settlement --}}
+            <div style="padding:16px 32px;border-bottom:1px solid var(--line);background:var(--emerald-50);">
+                <p style="font-size:13px;font-weight:600;color:var(--emerald-700);margin:0;">{{ $receipt->settlementNote[0] }}</p>
+                @if ($receipt->settlementNote[1])
+                    <p style="font-size:13px;color:var(--ink-700);margin:4px 0 0;">{{ $receipt->settlementNote[1] }}</p>
+                @endif
+            </div>
 
             {{-- Footer --}}
             <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 32px;">

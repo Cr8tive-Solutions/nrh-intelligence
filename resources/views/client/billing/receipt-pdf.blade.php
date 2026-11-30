@@ -1,265 +1,184 @@
+{{--
+    Official receipt — follows NRH's receipt template (RC-220926-01.docx):
+    dark green #203A07 table header, light green #E2EFD9 receipt-number and
+    settlement boxes, grey #F2F2F2 label cells, #385623 accent text.
+    The admin portal prints the same receipt (transactions/receipt-pdf.blade.php)
+    — keep the two in step.
+--}}
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <style>
+    @page { margin: 0; }
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
         font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-        font-size: 11px;
+        font-size: 10px;
         color: #1a1a1a;
         background: #fff;
     }
 
-    .page {
-        padding: 36px 40px;
+    .page { padding: 40px 48px; }
+
+    /* ── Company header + receipt number ── */
+    .masthead { width: 100%; border-collapse: collapse; }
+    .masthead td { vertical-align: middle; }
+    .mast-logo { width: 92px; }
+    .mast-logo img { width: 80px; height: 80px; }
+    .co-name { font-size: 15px; font-weight: 700; color: #203A07; letter-spacing: 0.02em; }
+    .co-line { font-size: 9px; color: #444; margin-top: 3px; line-height: 1.45; }
+    .rc-box {
+        background: #E2EFD9; border: 1px solid #c5dbb8;
+        padding: 8px 12px; text-align: right; white-space: nowrap;
+    }
+    .rc-lbl { font-size: 8.5px; font-weight: 700; letter-spacing: 0.10em; color: #385623; }
+    .rc-no { font-size: 13px; font-weight: 700; color: #203A07; font-family: 'Courier New', monospace; margin-top: 2px; }
+
+    .title {
+        margin: 22px 0 16px;
+        text-align: center; font-size: 17px; font-weight: 700;
+        letter-spacing: 0.28em; color: #203A07;
+        border-top: 2px solid #203A07; border-bottom: 2px solid #203A07;
+        padding: 7px 0;
     }
 
-    /* ── Header ── */
-    .header {
-        display: table;
-        width: 100%;
-        border-bottom: 2px solid #064e3b;
-        padding-bottom: 20px;
-        margin-bottom: 24px;
+    /* ── Receipt-to / receipt details ── */
+    .meta { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
+    .meta td { padding: 6px 8px; font-size: 9.5px; border: 1px solid #d8d8d8; vertical-align: top; }
+    .meta td.k {
+        background: #F2F2F2; font-weight: 700; color: #385623;
+        font-size: 8.5px; letter-spacing: 0.05em; text-transform: uppercase;
+        white-space: nowrap; width: 17%;
     }
-    .header-left  { display: table-cell; vertical-align: middle; width: 60%; }
-    .header-right { display: table-cell; vertical-align: middle; text-align: right; }
+    .meta td.v { width: 33%; }
+    .meta td.v.num { font-family: 'Courier New', monospace; }
 
-    .logo { height: 40px; width: auto; }
-    .brand {
-        font-size: 14px;
-        font-weight: 700;
-        color: #064e3b;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        margin-top: 6px;
+    /* ── Lines ── */
+    .items { width: 100%; border-collapse: collapse; }
+    .items th {
+        background: #203A07; color: #fff;
+        font-size: 8.5px; font-weight: 700; letter-spacing: 0.08em;
+        text-transform: uppercase; padding: 8px; border: 1px solid #203A07;
     }
-    .brand-sub {
-        font-size: 9px;
-        color: #6b7280;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        margin-top: 2px;
-    }
+    .items td { border: 1px solid #d8d8d8; padding: 8px; font-size: 10px; }
+    .items td.num { font-family: 'Courier New', monospace; text-align: right; }
+    .items tr.total td { background: #F2F2F2; font-weight: 700; }
+    .col-no  { width: 40px; text-align: center; }
+    .col-amt { width: 120px; text-align: right; }
 
-    .receipt-label {
-        font-size: 9px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.14em;
-        color: #6b7280;
-    }
-    .receipt-ref {
-        font-size: 18px;
-        font-weight: 700;
-        color: #064e3b;
-        font-family: 'Courier New', Courier, monospace;
-        margin-top: 4px;
-    }
-    .receipt-date {
-        font-size: 10px;
-        color: #6b7280;
-        margin-top: 4px;
+    .settled {
+        margin-top: 16px; background: #E2EFD9; border: 1px solid #c5dbb8;
+        padding: 10px 12px; font-size: 10px; font-weight: 700; color: #203A07; line-height: 1.6;
     }
 
-    /* ── Amount spotlight ── */
-    .amount-block {
-        background: #f0fdf4;
-        border: 1px solid #bbf7d0;
-        border-radius: 8px;
-        padding: 22px 28px;
-        text-align: center;
-        margin-bottom: 24px;
-    }
-    .amount-label {
-        font-size: 9px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.16em;
-        color: #065f46;
-        margin-bottom: 8px;
-    }
-    .amount-value {
-        font-size: 34px;
-        font-weight: 700;
-        color: #064e3b;
-        letter-spacing: -0.02em;
-    }
-    .amount-currency {
-        font-size: 18px;
-        font-weight: 400;
-        color: #374151;
-    }
-
-    /* ── Detail rows ── */
-    .details {
-        width: 100%;
-        border-collapse: collapse;
-        margin-bottom: 24px;
-    }
-    .details td {
-        padding: 9px 12px;
-        font-size: 11px;
-        border-bottom: 1px solid #f3f4f6;
-        vertical-align: top;
-    }
-    .details .lbl {
-        width: 38%;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        font-size: 9px;
-        color: #9ca3af;
-        padding-top: 11px;
-    }
-    .details .val {
-        color: #111827;
-        font-weight: 500;
-    }
-    .details .mono { font-family: 'Courier New', Courier, monospace; font-size: 10px; }
-    .details tr:last-child td { border-bottom: none; }
-
-    /* ── Status badge ── */
-    .badge {
-        display: inline-block;
-        padding: 2px 10px;
-        border-radius: 99px;
-        font-size: 9px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.1em;
-    }
-    .badge-green { background: #d1fae5; color: #065f46; }
-    .badge-yellow { background: #fef9c3; color: #713f12; }
-    .badge-red { background: #fee2e2; color: #991b1b; }
-
-    /* ── Notes ── */
-    .notes-block {
-        background: #f9fafb;
-        border: 1px solid #e5e7eb;
-        border-radius: 6px;
-        padding: 12px 16px;
-        margin-bottom: 24px;
-    }
-    .notes-label {
-        font-size: 9px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.1em;
-        color: #9ca3af;
-        margin-bottom: 6px;
-    }
-    .notes-text { font-size: 11px; color: #374151; line-height: 1.5; }
-
-    /* ── Footer ── */
-    .footer {
-        border-top: 1px solid #e5e7eb;
-        padding-top: 16px;
-        display: table;
-        width: 100%;
-    }
-    .footer-left  { display: table-cell; vertical-align: middle; }
-    .footer-right { display: table-cell; vertical-align: middle; text-align: right; }
-    .footer-text { font-size: 9px; color: #9ca3af; line-height: 1.6; }
-    .footer-legal { font-size: 8px; color: #d1d5db; margin-top: 6px; }
-    .watermark {
-        font-size: 9px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.16em;
-        color: #d1d5db;
+    .thanks { margin-top: 22px; font-size: 10px; color: #333; line-height: 1.6; }
+    .gen-footer {
+        margin-top: 18px; text-align: center;
+        font-size: 9px; font-weight: 700; letter-spacing: 0.08em; color: #666666;
+        border-top: 1px solid #AEAAAA; padding-top: 8px;
     }
 </style>
 </head>
 <body>
+@php
+    $tx = $receipt->transaction;
+    $cust = $tx->customer;
+@endphp
 <div class="page">
 
-    {{-- Header --}}
-    <div class="header">
-        <div class="header-left">
+    <table class="masthead">
+        <tr>
             @if($logoSrc)
-                <img src="{{ $logoSrc }}" class="logo" alt="NRH Intelligence">
+            <td class="mast-logo"><img src="{{ $logoSrc }}" alt="NRH Intelligence"></td>
             @endif
-            <div class="brand">NRH Intelligence Sdn. Bhd.</div>
-            <div class="brand-sub">Background Verification &amp; Due Diligence</div>
-        </div>
-        <div class="header-right">
-            <div class="receipt-label">Official Receipt</div>
-            <div class="receipt-ref">{{ $transaction->reference ?? ('TXN-' . str_pad($transaction->id, 6, '0', STR_PAD_LEFT)) }}</div>
-            <div class="receipt-date">{{ $transaction->created_at->inDisplayTz()->format('d F Y, H:i') }}</div>
-        </div>
-    </div>
-
-    {{-- Amount spotlight --}}
-    <div class="amount-block">
-        <div class="amount-label">
-            {{ $transaction->type === 'topup' ? 'Amount Credited' : 'Amount Paid' }}
-        </div>
-        <div class="amount-value">
-            <span class="amount-currency">MYR </span>{{ number_format($transaction->amount, 2) }}
-        </div>
-    </div>
-
-    {{-- Detail rows --}}
-    <table class="details">
-        <tr>
-            <td class="lbl">Received From</td>
-            <td class="val">{{ $transaction->customer->name }}</td>
-        </tr>
-        <tr>
-            <td class="lbl">Transaction Type</td>
-            <td class="val">{{ ucfirst($transaction->type) }}</td>
-        </tr>
-        <tr>
-            <td class="lbl">Payment Method</td>
-            <td class="val">{{ $transaction->method ?? '—' }}</td>
-        </tr>
-        <tr>
-            <td class="lbl">Reference</td>
-            <td class="val mono">{{ $transaction->reference ?? '—' }}</td>
-        </tr>
-        <tr>
-            <td class="lbl">Date &amp; Time</td>
-            <td class="val mono">{{ $transaction->created_at->inDisplayTz()->format('d M Y, H:i') }}</td>
-        </tr>
-        <tr>
-            <td class="lbl">Status</td>
-            <td class="val">
-                @php
-                    $badgeClass = match($transaction->status) {
-                        'completed' => 'badge-green',
-                        'pending'   => 'badge-yellow',
-                        default     => 'badge-red',
-                    };
-                @endphp
-                <span class="badge {{ $badgeClass }}">{{ ucfirst($transaction->status) }}</span>
+            <td>
+                <div class="co-name">{{ $company['name'] }}</div>
+                <div class="co-line">
+                    {{ $company['reg_no'] }}<br>
+                    {{ strtoupper($company['address']) }}
+                </div>
+            </td>
+            <td style="width: 170px;">
+                <div class="rc-box">
+                    <div class="rc-lbl">RECEIPT NO:</div>
+                    <div class="rc-no">{{ $tx->receipt_number }}</div>
+                </div>
             </td>
         </tr>
     </table>
 
-    {{-- Notes --}}
-    @if($transaction->notes)
-    <div class="notes-block">
-        <div class="notes-label">Notes</div>
-        <div class="notes-text">{{ $transaction->notes }}</div>
-    </div>
-    @endif
+    <div class="title">OFFICIAL RECEIPT</div>
 
-    {{-- Footer --}}
-    <div class="footer">
-        <div class="footer-left">
-            <div class="footer-text">
-                NRH Intelligence Sdn. Bhd.<br>
-                Keep this receipt for your records.
-            </div>
-            <div class="footer-legal">This is a computer-generated receipt and does not require a signature.</div>
-        </div>
-        <div class="footer-right">
-            <div class="watermark">NRH Intelligence</div>
-        </div>
+    <table class="meta">
+        <tr>
+            <td class="k">Receipt To:</td>
+            <td class="v"><b>{{ $cust->name }}</b></td>
+            <td class="k">Receipt Date:</td>
+            <td class="v num">{{ strtoupper($tx->created_at->inDisplayTz()->format('d M Y')) }}</td>
+        </tr>
+        <tr>
+            <td class="k">Attention:</td>
+            <td class="v">{{ $cust->contact_name ?: '—' }}</td>
+            <td class="k">Invoice No:</td>
+            <td class="v num">{{ $receipt->invoice?->number ?? '—' }}</td>
+        </tr>
+        <tr>
+            <td class="k">Address:</td>
+            <td class="v">{{ $cust->address ?: '—' }}</td>
+            <td class="k">Payment Method:</td>
+            <td class="v">{{ $tx->method ?: '—' }}</td>
+        </tr>
+        <tr>
+            <td class="k">Email:</td>
+            <td class="v">{{ $cust->contact_email ?: '—' }}</td>
+            <td class="k">Payment Reference ID:</td>
+            <td class="v num">{{ $tx->payment_reference ?: '—' }}</td>
+        </tr>
+        <tr>
+            <td class="k"></td>
+            <td class="v"></td>
+            <td class="k">Currency:</td>
+            <td class="v num">{{ config('billing.currency', 'MYR') }}</td>
+        </tr>
+    </table>
+
+    <table class="items">
+        <thead>
+            <tr>
+                <th class="col-no">No</th>
+                <th style="text-align:left;">Description</th>
+                <th class="col-amt">Amount (MYR)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td class="col-no">1</td>
+                <td>{{ $receipt->description }}</td>
+                <td class="num">{{ number_format((float) $tx->amount, 2) }}</td>
+            </tr>
+            <tr class="total">
+                <td></td>
+                <td style="text-align:right; letter-spacing:0.06em;">TOTAL RECEIVED</td>
+                <td class="num">RM {{ number_format((float) $tx->amount, 2) }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="settled">
+        {{ $receipt->settlementNote[0] }}
+        @if($receipt->settlementNote[1])
+        <br>{{ $receipt->settlementNote[1] }}
+        @endif
     </div>
+
+    <div class="thanks">
+        Thank you for your payment.<br>
+        For any enquiries, please contact us at {{ implode(' or ', $enquiryEmails) }}.
+    </div>
+
+    <div class="gen-footer">THIS IS A COMPUTER-GENERATED RECEIPT; NO SIGNATURE REQUIRED.</div>
 
 </div>
 </body>

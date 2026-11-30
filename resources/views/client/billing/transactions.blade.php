@@ -57,10 +57,12 @@
                             <td style="text-align:right;">
                                 {{-- The receipt route needs download-invoices; without it
                                      the link would only ever 403. --}}
+                                @if ($txn->receipt_number)
                                 @can('download-invoices')
                                     <a href="{{ route('client.billing.transactions.receipt', hid($txn->id)) }}"
-                                       class="btn btn-ghost" style="padding:5px 12px;font-size:12px;">View</a>
+                                       class="btn btn-ghost" style="padding:5px 12px;font-size:12px;">Receipt</a>
                                 @endcan
+                                @endif
                             </td>
                         </tr>
                     @empty

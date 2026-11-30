@@ -89,7 +89,10 @@ class NotificationController extends Controller
                         'body' => $txn->reference ? 'Reference: '.$txn->reference.'.' : 'Processed via '.$txn->method.'.',
                         'time' => $txn->created_at,
                         'read' => true,
-                        'link' => route('client.billing.transactions.receipt', hid($txn->id)),
+                        // Only completed payments have a receipt page.
+                        'link' => $txn->receipt_number
+                            ? route('client.billing.transactions.receipt', hid($txn->id))
+                            : route('client.billing.transactions'),
                     ]);
                 });
         }
