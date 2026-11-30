@@ -116,6 +116,14 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
                 Invoices
             </a>
+
+            @can('view-prices')
+            @php $active = request()->routeIs('client.billing.statement*'); @endphp
+            <a href="{{ route('client.billing.statement') }}" class="nav-item {{ $active ? 'active' : '' }}" title="Statement">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+                Statement
+            </a>
+            @endcan
         </div>
         @endcan
 

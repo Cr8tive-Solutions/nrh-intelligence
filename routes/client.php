@@ -4,6 +4,7 @@ use App\Http\Controllers\Client\Auth\InvitationController;
 use App\Http\Controllers\Client\Auth\LoginController;
 use App\Http\Controllers\Client\Auth\RegistrationController;
 use App\Http\Controllers\Client\Billing\InvoiceController;
+use App\Http\Controllers\Client\Billing\StatementController;
 use App\Http\Controllers\Client\Billing\TransactionController;
 use App\Http\Controllers\Client\CandidatesController;
 use App\Http\Controllers\Client\DashboardController;
@@ -158,6 +159,14 @@ Route::name('client.')->group(function () {
             Route::post('/invoices/{id}/receipts', [InvoiceController::class, 'uploadReceipt'])
                 ->middleware('permission:manage-billing')
                 ->name('invoices.receipts.store');
+            // A statement is nothing but amounts, so it sits behind view-prices;
+            // the PDF also needs download-invoices, like the invoice PDF.
+            Route::middleware('permission:view-prices')->group(function () {
+                Route::get('/statement', [StatementController::class, 'index'])->name('statement');
+                Route::get('/statement/download', [StatementController::class, 'download'])
+                    ->middleware('permission:download-invoices')
+                    ->name('statement.download');
+            });
         });
 
         // Notifications
