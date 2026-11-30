@@ -35,7 +35,7 @@ class ReportDownloadController extends Controller
 
         $filename = sprintf(
             '%s%s-%s-v%d.pdf',
-            $request->reference,
+            $version->requestCandidate?->report_number ?? $request->reference,
             ($slug = $version->requestCandidate?->name)
                 ? '-'.trim(preg_replace('/[^A-Za-z0-9]+/', '-', $slug), '-')
                 : '',

@@ -38,6 +38,7 @@ class TrackRequestController extends Controller
             ->whereHas('screeningRequest', fn ($q) => $q->where('customer_id', $customerId))
             ->where(function ($q) use ($query) {
                 $q->where('name', 'ilike', "%{$query}%")
+                    ->orWhere('report_number', 'ilike', "%{$query}%")
                     ->orWhereHas('screeningRequest', fn ($r) => $r->where('reference', 'ilike', "%{$query}%"));
 
                 // identity_number is encrypted at rest, so substring search is

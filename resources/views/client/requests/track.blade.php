@@ -3,7 +3,7 @@
     <div class="page-head">
         <div>
             <h1>Track <em>Request</em></h1>
-            <div class="sub">Search by request reference, candidate name, or identity number.</div>
+            <div class="sub">Search by request reference, report number, candidate name, or identity number.</div>
         </div>
     </div>
 
@@ -15,12 +15,12 @@
                 @csrf
                 <div class="search" style="flex:1;">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg>
-                    <input type="text" name="q" value="{{ $query }}" placeholder="REP-2026-0101, candidate name, or IC number…" autofocus />
+                    <input type="text" name="q" value="{{ $query }}" placeholder="REQ-2026-0101, REP-2026-0001, candidate name, or IC number…" autofocus />
                 </div>
                 <button type="submit" class="btn btn-primary">Search</button>
             </form>
             <p style="font-size:11px;color:var(--ink-400);margin:10px 0 0;">
-                You can search by <strong>request reference</strong> (e.g. REP-2026-0101), <strong>candidate name</strong>, or <strong>identity number</strong>.
+                You can search by <strong>request reference</strong> (e.g. REQ-2026-0101), <strong>report number</strong> (e.g. REP-2026-0001), <strong>candidate name</strong>, or <strong>identity number</strong>.
             </p>
         </div>
 
@@ -32,7 +32,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/>
                     </svg>
                     <p style="font-size:13px;color:var(--ink-400);margin:0 0 4px;">No results found for <strong style="color:var(--ink-600);">"{{ $query }}"</strong></p>
-                    <p style="font-size:12px;color:var(--ink-400);margin:0;">Try searching by request reference, candidate name, or identity number.</p>
+                    <p style="font-size:12px;color:var(--ink-400);margin:0;">Try searching by request reference, report number, candidate name, or identity number.</p>
                 </div>
             @else
                 <div style="display:flex;flex-direction:column;gap:12px;">
@@ -48,6 +48,9 @@
                                 <div>
                                     <p style="font-size:14px;font-weight:700;color:var(--ink-900);margin:0;">{{ $result->name }}</p>
                                     <p style="font-size:11px;color:var(--ink-400);font-family:var(--font-mono);margin:3px 0 0;">{{ $result->identity_number }}</p>
+                                    @if ($result->report_number)
+                                        <p style="font-size:11px;color:var(--ink-500);font-family:var(--font-mono);margin:3px 0 0;">Report no. {{ $result->report_number }}</p>
+                                    @endif
                                 </div>
                                 <a href="{{ route('client.requests.details', hid($result->screeningRequest->id)) }}"
                                    style="font-size:12px;font-weight:600;color:var(--emerald-700);text-decoration:none;white-space:nowrap;flex-shrink:0;">

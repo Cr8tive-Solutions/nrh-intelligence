@@ -435,6 +435,9 @@
                                         {{ $isRedacted ? 'Candidate erased' : $candidate->name }}
                                     </div>
                                     <div class="id">{{ $isRedacted ? 'Data erased ' . $candidate->redacted_at->inDisplayTz()->format('d M Y') : $candidate->identity_number }}</div>
+                                    @if ($candidate->report_number)
+                                        <div class="id">Report no. {{ $candidate->report_number }}</div>
+                                    @endif
                                 </div>
                             </div>
                             <div class="progress-track">
@@ -526,7 +529,7 @@
                                 <div style="flex:1;min-width:0;">
                                     <div style="font-size:13px;font-weight:600;color:var(--ink-900);">{{ $reportLabel }} <span style="color:var(--ink-400);font-family:var(--font-mono);font-weight:400;font-size:11px;">v{{ $rv->version }}</span></div>
                                     @if ($rv->requestCandidate)
-                                        <div style="font-size:12px;color:var(--ink-700);margin-top:2px;font-weight:500;">{{ $rv->requestCandidate->name }}</div>
+                                        <div style="font-size:12px;color:var(--ink-700);margin-top:2px;font-weight:500;">{{ $rv->requestCandidate->name }}@if ($rv->requestCandidate->report_number) <span style="color:var(--ink-400);font-family:var(--font-mono);font-weight:400;font-size:11px;">· {{ $rv->requestCandidate->report_number }}</span>@endif</div>
                                     @endif
                                     <div style="font-size:12px;color:var(--ink-500);margin-top:2px;">Issued {{ $rv->generated_at->diffForHumans() }}</div>
                                 </div>

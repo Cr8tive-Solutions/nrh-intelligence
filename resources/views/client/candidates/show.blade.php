@@ -48,6 +48,9 @@
         <div>
             <div class="case-id">
                 <span>CASE · {{ $req->reference }}</span>
+                @if ($candidate->report_number)
+                    <span>REPORT · {{ $candidate->report_number }}</span>
+                @endif
                 @if ($pkg)
                     <span class="chip">{{ strtoupper($pkg) }}</span>
                 @endif
@@ -476,6 +479,13 @@
                         <span class="v">{{ $req->reference }}</span>
                         <span class="match"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>
                     </div>
+                    @if ($candidate->report_number)
+                        <div class="id-row">
+                            <span class="k">Report no.</span>
+                            <span class="v">{{ $candidate->report_number }}</span>
+                            <span class="match"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>
+                        </div>
+                    @endif
                     @if ($candidate->remarks)
                         <div class="id-row">
                             <span class="k">Remarks</span>

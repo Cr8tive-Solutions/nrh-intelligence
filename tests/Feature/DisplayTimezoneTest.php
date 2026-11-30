@@ -42,7 +42,7 @@ it('numbers references and invoices by the Malaysian year on New Year morning', 
         Invoice::generateNumber(),
     ]);
 
-    expect($reference)->toStartWith('REP-2027-')
+    expect($reference)->toStartWith('REQ-2027-')
         ->and($number)->toStartWith('INV-2027-');
 });
 

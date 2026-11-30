@@ -140,6 +140,9 @@
                         </td>
                         <td>
                             <div style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--ink-900);">{{ $req->reference }}</div>
+                            @if ($candidate->report_number)
+                                <div style="font-family:var(--font-mono);font-size:11px;color:var(--ink-500);margin-top:2px;">{{ $candidate->report_number }}</div>
+                            @endif
                             <div style="font-size:10px;color:var(--ink-400);font-family:var(--font-mono);letter-spacing:0.05em;margin-top:2px;">{{ strtoupper($req->created_at->inDisplayTz()->format('M d')) }} &middot; {{ $req->created_at->inDisplayTz()->format('H:i') }}</div>
                         </td>
                         <td>

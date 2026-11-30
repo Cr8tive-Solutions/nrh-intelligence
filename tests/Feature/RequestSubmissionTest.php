@@ -36,7 +36,7 @@ it('creates the request, candidate, scope pivot and consent record', function ()
         ->assertRedirect(route('client.request.success'));
 
     $request = ScreeningRequest::where('customer_id', $customerId)->firstOrFail();
-    expect($request->reference)->toStartWith('REP-')
+    expect($request->reference)->toStartWith('REQ-')
         ->and($request->type)->toBe('employment_global');
 
     $candidate = DB::table('request_candidates')->where('screening_request_id', $request->id)->first();
@@ -210,7 +210,7 @@ it('accepts a malaysia employment request with a date of birth', function () {
     expect(ScreeningRequest::where('customer_id', $customerId)->value('type'))->toBe('employment_malaysia');
 });
 
-it('continues the reference sequence past legacy REQ- references', function () {
+it('continues the reference sequence past the interim REP- request references', function () {
     $customerId = Fixtures::customer();
     $user = Fixtures::user($customerId);
     $year = now()->inDisplayTz()->format('Y');
@@ -218,5 +218,5 @@ it('continues the reference sequence past legacy REQ- references', function () {
     Fixtures::screeningRequest($customerId, $user->id, ['reference' => "REQ-{$year}-0106"]);
     Fixtures::screeningRequest($customerId, $user->id, ['reference' => "REP-{$year}-0107"]);
 
-    expect(DB::transaction(fn () => ScreeningRequest::generateReference()))->toBe("REP-{$year}-0108");
+    expect(DB::transaction(fn () => ScreeningRequest::generateReference()))->toBe("REQ-{$year}-0108");
 });

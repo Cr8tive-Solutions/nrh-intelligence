@@ -56,29 +56,31 @@ class ScreeningRequest extends Model
     }
 
     /**
-     * Next request reference (REP-YYYY-NNNN), year-scoped like the admin
+     * Next request reference (REQ-YYYY-NNNN), year-scoped like the admin
      * portal's invoice numbering. Serialised with a transaction-scoped
      * advisory lock — a plain read-then-increment races under concurrent
      * submissions and trips the unique constraint on `reference`. Must be
      * called inside DB::transaction().
      *
-     * The prefix changed from REQ- to REP-; the running number continues
-     * across both, so numbering never visually repeats. We therefore scan
-     * either prefix (`RE_-`) for the year when finding the last sequence.
+     * Requests were briefly numbered REP- before that prefix moved to the
+     * per-candidate report number (RequestCandidate::generateReportNumber);
+     * the running number continues across both, so numbering never visually
+     * repeats. We therefore scan either prefix (`RE_-`) for the year when
+     * finding the last sequence.
      */
     public static function generateReference(): string
     {
         DB::select('SELECT pg_advisory_xact_lock(hashtext(?))', ['screening_requests.reference']);
 
         $year = now()->inDisplayTz()->format('Y');
-        // `RE_-` matches both the legacy REQ- and the current REP- prefixes. Take the
+        // `RE_-` matches both REQ- and the interim REP- request prefixes. Take the
         // max of the numeric tail — a string sort ranks REQ- above REP- and would
-        // keep reissuing the number after the last legacy reference.
+        // reissue a number already used under REP-.
         $last = self::where('reference', 'like', "RE_-{$year}-%")
             ->max(DB::raw("CAST(SUBSTRING(reference FROM '[0-9]+$') AS INTEGER)"));
         $seq = ((int) $last) + 1;
 
-        return "REP-{$year}-".str_pad((string) $seq, 4, '0', STR_PAD_LEFT);
+        return "REQ-{$year}-".str_pad((string) $seq, 4, '0', STR_PAD_LEFT);
     }
 
     public function customer(): BelongsTo
